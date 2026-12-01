@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bharat Graph Hub</title>
+<style>
+:root{--bg:#f7f7f5;--panel:#ffffff;--ink:#1c1c1a;--mute:#6b6b66;--line:#d9d9d3;--accent:#2a6fdb;--hot:#dc322f}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--panel:#212120;--ink:#ecece8;--mute:#9a9a93;--line:#3a3a37;--accent:#6ea2f5;--hot:#f0625f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+header{padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+header h1{font-size:16px;margin:0;font-weight:600}
+header .sub{color:var(--mute);font-size:12px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+input[type=search],select,input[type=text]{font:inherit;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:0}
+button{font:inherit;padding:6px 11px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.tabs{display:flex;gap:0}
+.tabs button{border-radius:0;margin-left:-1px;padding:6px 14px}
+.tabs button:first-child{border-radius:6px 0 0 6px;margin-left:0}
+.tabs button:last-child{border-radius:0 6px 6px 0}
+.tabs button.on,.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:7px 16px;border-bottom:1px solid var(--line);background:var(--panel);align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border:1px solid var(--line);border-radius:99px;cursor:pointer;font-size:12px;user-select:none}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.chip i.dash{background:none;border:1.5px dashed var(--ink)}
+.chip i.solid{background:var(--ink)}
+.chip.off{opacity:.38}
+.sep{width:1px;height:18px;background:var(--line);margin:0 4px}
+main{flex:1;display:flex;min-height:0}
+#stage{flex:1;position:relative;min-width:0;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+canvas.drag{cursor:grabbing}
+canvas.ptr{cursor:pointer}
+#tip{position:absolute;display:none;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;max-width:280px;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:3}
+.hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--mute);pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:3px 8px;max-width:calc(100% - 120px)}
+.zoom{position:absolute;right:12px;bottom:10px;display:flex;gap:4px}
+.zoom button{padding:2px 10px;font-size:16px;line-height:1.2}
+aside{width:360px;border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:14px 16px}
+aside h2{font-size:15px;margin:0 0 2px}
+aside h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:16px 0 6px}
+.meta{color:var(--mute);font-size:12px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.row:hover{color:var(--accent)}
+.row small{color:var(--mute);display:block;font-size:11px}
+.pill{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);white-space:nowrap;align-self:flex-start}
+.bar{height:5px;border-radius:3px;background:var(--hot);margin-top:3px}
+.bar.f{background:var(--accent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+.stat b{font-size:18px;display:block}
+.lv{font-size:11px;color:var(--mute);margin:8px 0 2px;font-weight:600}
+.ctl{margin-top:12px}
+.ctl>label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:4px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{padding:4px 9px;font-size:12px}
+.note{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:10px;font-size:12px;background:var(--bg)}
+form.add{display:grid;gap:6px;margin-top:8px}
+details{margin-top:16px}
+summary{cursor:pointer;color:var(--mute);font-size:12px}
+footer{padding:6px 16px;border-top:1px solid var(--line);font-size:11px;color:var(--mute);background:var(--panel)}
+@media (max-width:820px){main{flex-direction:column}aside{width:100%;border-left:0;border-top:1px solid var(--line);max-height:48vh}#stage{min-height:52vh}.tools{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Bharat Graph Hub</h1><div class="sub">Arrow A → B means B depends on A. Dashed border = foreign company or input.</div></div>
+  <div class="tabs" id="tabs"><button data-m="flow">Flow</button><button data-m="sector">Sectors</button><button data-m="matrix">Matrix</button></div>
+  <div class="tools">
+    <input type="search" id="q" list="names" placeholder="Search company…" aria-label="Search company">
+    <datalist id="names"></datalist>
+    <button id="fit">Fit</button>
+    <button id="reset">Reset</button>
+  </div>
+</header>
+<div class="chips" id="chips"></div>
+<main>
+  <div id="stage"><canvas id="cv"></canvas><div id="tip"></div>
+    <div class="hint" id="hint"></div>
+    <div class="zoom"><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button></div>
+  </div>
+  <aside id="panel"></aside>
+</main>
+<footer>Open data (CC BY 4.0) and code (MIT). Links marked unverified have no source yet. Strength ratings (1 weak to 3 strong) are judgement calls. Not live data and not investment advice.</footer>
+
+<script>
+let SECT={},N=[],E=[];
+const CC={'India':'IN','USA':'US','China':'CN','Europe':'EU','Japan':'JP','Germany':'DE','UK':'UK','Australia':'AU','Indonesia':'ID','Saudi Arabia':'SA','Qatar':'QA','Sweden':'SE','Finland':'FI','Switzerland':'CH','France':'FR','South Korea':'KR','Global':'GL','Indonesia/Malaysia':'ID/MY','Morocco/Saudi Arabia':'MA/SA','Saudi Arabia/UAE':'SA/AE'};
+const cc=c=>CC[c]||String(c).slice(0,2).toUpperCase();
+const secIdx={};
+const WT=[0,0.3,0.55,0.85],PW=146,PH=22,COLP=PW+104,CS=13,STR_NAME=['','weak','medium','strong'];
+let nodes=[],edges=[],byId={},outA={},inA={},emap={};
+let verifiedOnly=false;
+const edgeOK=e=>strengths.has(e.w)&&(!verifiedOnly||e.status==='verified');
+let hidden=new Set(),sel=null,query='',strengths=new Set([1,2,3]),depth=99,dirMode='both',shockOn=false;
+let focus=null,shock=null,mode='flow',scope=null,scopeSet=null,hov=null,hovChain=null,hovKey='',colsInfo=[],MX=null,mh=null,sk=null,hg=null;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const dots=w=>'●'.repeat(w)+'○'.repeat(3-w);
+const originOK=n=>!(n.foreign?hidden.has('Foreign'):hidden.has('India'));
+function vis(n){return !hidden.has(n.sector)&&originOK(n)&&(!scopeSet||scopeSet.has(n.id))}
+const okE=e=>edgeOK(e)&&vis(byId[e.s])&&vis(byId[e.t]);
+function build(){
+  byId={};outA={};inA={};emap={};
+  nodes.forEach(n=>{byId[n.id]=n;outA[n.id]=[];inA[n.id]=[]});
+  edges.forEach(e=>{outA[e.s].push(e);inA[e.t].push(e);emap[e.s+'>'+e.t]=e});
+  nodes.forEach(n=>{n.reach=reachOf(n.id);n.short=null});
+  document.getElementById('names').innerHTML=nodes.map(n=>`<option value="${esc(n.name)}">`).join('');
+}
+function reachOf(id){const seen=new Set([id]),q=[id];while(q.length){const u=q.shift();outA[u].forEach(e=>{if(!seen.has(e.t)){seen.add(e.t);q.push(e.t)}})}return seen.size-1}
+function mkNode(a,custom){return{id:a.id,name:a.name,kind:a.kind||'company',sector:a.sector,country:a.country,sym:a.nse_symbol||'',foreign:a.country!=='India',x:0,y:0,tx:0,ty:0,on:false,custom:custom}}
+function init(){
+  nodes=N.map(a=>mkNode(a,false));
+  edges=E.map(l=>({s:l.from,t:l.to,w:l.strength,note:l.reason,src:l.source_url||'',date:l.source_date||'',conf:l.confidence||'low',status:l.status||'unverified',custom:false}));
+  try{const saved=JSON.parse(localStorage.getItem('bharat-gh-custom')||'{}');
+    (saved.nodes||[]).forEach(n=>{if(!nodes.find(x=>x.id===n.id)&&SECT[n.sector])nodes.push(mkNode({id:n.id,name:n.name,sector:n.sector,country:n.country},true))});
+    (saved.edges||[]).forEach(e=>{if(nodes.find(x=>x.id===e.s)&&nodes.find(x=>x.id===e.t))edges.push({s:e.s,t:e.t,w:e.w,note:e.note,src:'',date:'',conf:'low',status:'unverified',custom:true})});
+  }catch(_){}
+  build();
+}
+function saveCustom(){try{localStorage.setItem('bharat-gh-custom',JSON.stringify({nodes:nodes.filter(n=>n.custom).map(n=>({id:n.id,name:n.name,sector:n.sector,country:n.country})),edges:edges.filter(e=>e.custom).map(e=>({s:e.s,t:e.t,w:e.w,note:e.note}))}))}catch(_){}}
+function computeScope(){
+  if(!scope){scopeSet=null;return}
+  const core=nodes.filter(n=>n.sector===scope.sector&&(!scope.origin||(n.foreign?'F':'I')===scope.origin));
+  const set=new Set(core.map(n=>n.id));
+  core.forEach(n=>{inA[n.id].forEach(e=>set.add(e.s));outA[n.id].forEach(e=>set.add(e.t))});
+  scopeSet=set;
+}
+/* ---------- layouts ---------- */
+function layoutOverview(){
+  const vn=nodes.filter(vis),ids=new Set(vn.map(n=>n.id));
+  const ve=edges.filter(e=>ids.has(e.s)&&ids.has(e.t));
+  const L={};vn.forEach(n=>L[n.id]=0);
+  for(let it=0;it<vn.length+2;it++){let ch=false;ve.forEach(e=>{if(L[e.t]<L[e.s]+1&&L[e.s]+1<=8){L[e.t]=L[e.s]+1;ch=true}});if(!ch)break}
+  const hasIn={};ve.forEach(e=>hasIn[e.t]=true);
+  vn.forEach(n=>{if(hasIn[n.id])return;const outs=ve.filter(e=>e.s===n.id);if(outs.length)L[n.id]=Math.max(0,Math.min(...outs.map(e=>L[e.t]))-1)});
+  const vals=[...new Set(Object.values(L))].sort((a,b)=>a-b),colOf={};vals.forEach((v,i)=>colOf[v]=i);
+  const layers=vals.map(()=>[]);vn.forEach(n=>layers[colOf[L[n.id]]].push(n));
+  layers.forEach(arr=>arr.sort((a,b)=>secIdx[a.sector]-secIdx[b.sector]||a.name.localeCompare(b.name)));
+  const pos={};const setPos=()=>layers.forEach(arr=>arr.forEach((n,i)=>pos[n.id]=arr.length>1?i/(arr.length-1):.5));
+  setPos();
+  for(let sw=0;sw<10;sw++){
+    layers.forEach(arr=>{
+      const bc={};
+      arr.forEach(n=>{const nb=[];ve.forEach(e=>{if(e.s===n.id)nb.push(pos[e.t]);else if(e.t===n.id)nb.push(pos[e.s])});bc[n.id]=nb.length?nb.reduce((a,b)=>a+b,0)/nb.length:pos[n.id]});
+      arr.sort((a,b)=>bc[a.id]-bc[b.id]||secIdx[a.sector]-secIdx[b.sector]);setPos();
+    });
+  }
+  const ROW=PH+8;colsInfo=[];
+  layers.forEach((arr,c)=>{
+    arr.forEach((n,i)=>{n.tx=c*COLP;n.ty=(i-(arr.length-1)/2)*ROW});
+    const label=layers.length===1?'Companies':c===0?'Inputs & clients (upstream)':c===layers.length-1?'End dependents':'Intermediate';
+    colsInfo.push({x:c*COLP,label});
+  });
+}
+function bfs(adj,key){
+  const d={[sel]:0},par={},q=[sel];
+  while(q.length){const u=q.shift();if(d[u]>=depth)continue;
+    adj[u].forEach(e=>{if(!edgeOK(e))return;const v=e[key];if(!vis(byId[v])||d[v]!==undefined)return;d[v]=d[u]+1;par[v]=e;q.push(v)})}
+  return {d,par};
+}
+function computeFocus(){
+  const mode2=shockOn?'down':dirMode;
+  const up=mode2!=='down'?bfs(inA,'s'):{d:{[sel]:0},par:{}};
+  const dn=mode2!=='up'?bfs(outA,'t'):{d:{[sel]:0},par:{}};
+  const side={[sel]:0},lvl={[sel]:0},par={};
+  Object.keys(up.d).forEach(k=>{if(k===sel)return;side[k]=-1;lvl[k]=up.d[k];par[k]=up.par[k]});
+  Object.keys(dn.d).forEach(k=>{if(k===sel)return;if(side[k]===undefined||dn.d[k]<=lvl[k]){side[k]=1;lvl[k]=dn.d[k];par[k]=dn.par[k]}});
+  const set=new Set(Object.keys(side));
+  const fe=edges.filter(e=>set.has(e.s)&&set.has(e.t)&&edgeOK(e));
+  const cols={};Object.keys(side).forEach(k=>{const c=side[k]*lvl[k];(cols[c]=cols[c]||[]).push(k)});
+  colsInfo=[];
+  Object.keys(cols).map(Number).sort((a,b)=>a-b).forEach(c=>{
+    const arr=cols[c].sort((a,b)=>byId[a].sector.localeCompare(byId[b].sector)||byId[a].name.localeCompare(byId[b].name));
+    arr.forEach((id,i)=>{byId[id].tx=c*COLP;byId[id].ty=(i-(arr.length-1)/2)*(PH+8)});
+    colsInfo.push({x:c*COLP,label:c===0?'Selected':c<0?`Depends on · ${-c} hop${c<-1?'s':''}`:`${shockOn?'Exposed':'Depended on by'} · ${c} hop${c>1?'s':''}`});
+  });
+  focus={set,side,lvl,par,edges:fe};
+  shock=shockOn?computeShock():null;
+}
+function computeShock(){
+  const imp={[sel]:1},hops={[sel]:0},via={},q=[sel];
+  while(q.length){const u=q.shift();if(hops[u]>=depth)continue;
+    outA[u].forEach(e=>{if(!edgeOK(e)||!vis(byId[e.t])||e.t===sel)return;const v=imp[u]*WT[e.w];if(v>(imp[e.t]||0)+1e-9){imp[e.t]=v;hops[e.t]=hops[u]+1;via[e.t]=e;q.push(e.t)}})}
+  return {imp,hops,via};
+}
+function buildMatrix(){
+  const rs=new Set(),cs=new Set(),cells=edges.filter(okE);
+  cells.forEach(e=>{rs.add(e.s);cs.add(e.t)});
+  const rows=[...rs].map(i=>byId[i]).sort((a,b)=>(a.foreign===b.foreign?0:a.foreign?-1:1)||secIdx[a.sector]-secIdx[b.sector]||a.name.localeCompare(b.name));
+  const cols=[...cs].map(i=>byId[i]).sort((a,b)=>secIdx[a.sector]-secIdx[b.sector]||a.name.localeCompare(b.name));
+  const ri={},ci={};rows.forEach((n,i)=>ri[n.id]=i);cols.forEach((n,i)=>ci[n.id]=i);
+  MX={rows,cols,ri,ci,cells};
+}
+const gkey=n=>(n.foreign?'F|':'I|')+n.sector;
+function buildSankey(){
+  const Lm={},Rm={},Rf={},Rsrc={},links={},cnt={};
+  nodes.forEach(n=>{if(vis(n))cnt[gkey(n)]=(cnt[gkey(n)]||0)+1});
+  edges.filter(okE).forEach(e=>{const a=byId[e.s],b=byId[e.t],lk=gkey(a),rk=gkey(b);
+    Lm[lk]=(Lm[lk]||0)+e.w;Rm[rk]=(Rm[rk]||0)+e.w;
+    if(a.foreign){Rf[rk]=(Rf[rk]||0)+e.w;(Rsrc[rk]=Rsrc[rk]||{})[a.id]=((Rsrc[rk]||{})[a.id]||0)+e.w}
+    const k=lk+'>'+rk;(links[k]=links[k]||{l:lk,r:rk,v:0}).v+=e.w});
+  const lo=k=>{const p=k.split('|');return (p[0]==='F'?0:100)+secIdx[p[1]]},ro=k=>{const p=k.split('|');return (p[0]==='I'?0:100)+secIdx[p[1]]};
+  sk={Lm,Rm,Rf,Rsrc,cnt,lo,ro,links:Object.values(links),lk:Object.keys(Lm).sort((a,b)=>lo(a)-lo(b)),rk:Object.keys(Rm).sort((a,b)=>ro(a)-ro(b))};
+}
+function relayout(){
+  computeScope();
+  if(sel&&(!byId[sel]||!vis(byId[sel])))sel=null;
+  if(sel)computeFocus();else{focus=null;shock=null;layoutOverview()}
+  buildMatrix();buildSankey();hovChain=null;hovKey='';
+  nodes.forEach(n=>{const on=focus?focus.set.has(n.id):vis(n);if(on&&!n.on){n.x=n.tx;n.y=n.ty}n.on=on});
+}
+function refresh(){hideTip();relayout();renderPanel();fit()}
+function syncChips(){chips.querySelectorAll('.chip').forEach(c=>c.classList.toggle('off',hidden.has(c.dataset.key)))}
+function select(id){
+  const n=byId[id];if(!n)return;
+  if(scopeSet&&!scopeSet.has(id))scope=null;
+  hidden.delete(n.sector);hidden.delete(n.foreign?'Foreign':'India');syncChips();
+  mode='flow';sel=id;renderTabs();refresh();
+}
+function clearSel(){if(!sel)return;sel=null;refresh()}
+function setScope(sc){scope=sc;sel=null;mode='flow';renderTabs();refresh()}
+function setMode(m){mode=m;hideTip();renderTabs();renderPanel();fit()}
+/* ---------- canvas ---------- */
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),tip=document.getElementById('tip');
+let view={s:1,tx:0,ty:0},W0=0,H0=0,dpr=1,css=null;
+function readCss(){css=getComputedStyle(document.documentElement)}
+function resize(){const r=cv.getBoundingClientRect();dpr=window.devicePixelRatio||1;W0=r.width;H0=r.height;cv.width=Math.max(1,Math.round(W0*dpr));cv.height=Math.max(1,Math.round(H0*dpr));fit()}
+function fit(){
+  if(!W0)return;
+  let x0,x1,y0,y1;
+  if(mode==='flow'){
+    const vn=nodes.filter(n=>n.on);if(!vn.length)return;
+    x0=1e9;x1=-1e9;y0=1e9;y1=-1e9;
+    vn.forEach(n=>{x0=Math.min(x0,n.tx-PW/2-24);x1=Math.max(x1,n.tx+PW/2+24);y0=Math.min(y0,n.ty-PH/2-44);y1=Math.max(y1,n.ty+PH/2+24)});
+  }else if(mode==='matrix'){
+    if(!MX||!MX.rows.length)return;x0=-190;x1=MX.cols.length*CS+16;y0=-190;y1=MX.rows.length*CS+16;
+  }else return;
+  const bw=x1-x0,bh=y1-y0,sB=Math.min(W0/bw,H0/bh),sW=W0/bw;
+  let s;if(sB>=.62)s=Math.min(sB,1.5);else s=Math.min(sW,mode==='flow'?.9:1.2);
+  view.s=s;view.tx=W0/2-(x0+x1)/2*s;
+  view.ty=(sB>=.62)?H0/2-(y0+y1)/2*s:14-y0*s;
+}
+const w2s=(x,y)=>[x*view.s+view.tx,y*view.s+view.ty],s2w=(x,y)=>[(x-view.tx)/view.s,(y-view.ty)/view.s];
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function shortName(n){
+  if(n.short)return n.short;
+  ctx.font='11px system-ui,sans-serif';const maxW=n.foreign?PW-48:PW-26;let t=n.name;
+  if(ctx.measureText(t).width>maxW){while(t.length>3&&ctx.measureText(t+'…').width>maxW)t=t.slice(0,-1);t=t.trimEnd()+'…'}
+  return n.short=t;
+}
+function chainOf(id){
+  const up=new Set(),down=new Set();let q=[id];const su=new Set([id]);
+  while(q.length){const u=q.shift();inA[u].forEach(e=>{if(okE(e)&&!su.has(e.s)){su.add(e.s);up.add(e.s);q.push(e.s)}})}
+  q=[id];const sd=new Set([id]);
+  while(q.length){const u=q.shift();outA[u].forEach(e=>{if(okE(e)&&!sd.has(e.t)){sd.add(e.t);down.add(e.t);q.push(e.t)}})}
+  return {up,down};
+}
+function drawFlow(C){
+  const s=view.s,list=focus?focus.edges:edges.filter(okE);
+  let chain=null;
+  if(!focus&&hov&&byId[hov]){const key=hov+'|'+[...strengths].join()+'|'+hidden.size+'|'+verifiedOnly+'|'+(scope?scope.sector:'');if(hovKey!==key){hovChain=chainOf(hov);hovKey=key}chain=hovChain}
+  const active=new Set();if(!focus&&(strengths.size<3||verifiedOnly))list.forEach(e=>{active.add(e.s);active.add(e.t)});
+  // column headers
+  let top=1e9;nodes.forEach(n=>{if(n.on)top=Math.min(top,n.ty)});
+  ctx.globalAlpha=1;ctx.fillStyle=C.mute;ctx.font=Math.max(9,11*s)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  colsInfo.forEach(c=>{const [x,y]=w2s(c.x,top-PH-14);ctx.fillText(c.label,x,y)});
+  // edges
+  list.forEach(e=>{
+    const a=byId[e.s],b=byId[e.t];if(!a.on||!b.on)return;
+    const fwd=b.x>a.x+PW*.6;let p0,p3,c1,c2;
+    if(fwd){p0=w2s(a.x+PW/2,a.y);p3=w2s(b.x-PW/2,b.y);const dx=Math.max(40*s,(p3[0]-p0[0])*.5);c1=[p0[0]+dx,p0[1]];c2=[p3[0]-dx,p3[1]]}
+    else{p0=w2s(a.x+PW/2,a.y);p3=w2s(b.x+PW/2,b.y);const o=64*s;c1=[p0[0]+o,p0[1]];c2=[p3[0]+o,p3[1]]}
+    let col=SECT[a.sector],al=focus?.55:.38,lw=(.8+e.w*.9);
+    if(chain){const inCh=((e.t===hov||chain.up.has(e.t))&&chain.up.has(e.s))||((e.s===hov||chain.down.has(e.s))&&chain.down.has(e.t));al=inCh?.95:.05;if(inCh)lw*=1.35}
+    if(focus&&(e.s===sel||e.t===sel)){al=.95;lw*=1.25}
+    if(shock){const v=shock.via[e.t]===e;col=v?C.hot:C.mute;al=v?1:.1}
+    if(active.size&&!(active.has(e.s)&&active.has(e.t)))al*=.5;
+    ctx.globalAlpha=al;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=lw*Math.max(.7,s);
+    ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.bezierCurveTo(c1[0],c1[1],c2[0],c2[1],p3[0],p3[1]);ctx.stroke();
+    let dx=p3[0]-c2[0],dy=p3[1]-c2[1];const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;const h=(5+e.w)*Math.max(.8,s);
+    ctx.beginPath();ctx.moveTo(p3[0],p3[1]);ctx.lineTo(p3[0]-dx*h-dy*h*.5,p3[1]-dy*h+dx*h*.5);ctx.lineTo(p3[0]-dx*h+dy*h*.5,p3[1]-dy*h-dx*h*.5);ctx.closePath();ctx.fill();
+  });
+  // nodes
+  const qm=query?new Set(nodes.filter(n=>n.name.toLowerCase().includes(query)||n.id.toLowerCase().includes(query)).map(n=>n.id)):null;
+  nodes.forEach(n=>{
+    if(!n.on)return;
+    const [cx,cy]=w2s(n.x,n.y),w=PW*s,h=PH*s,x=cx-w/2,y=cy-h/2;let al=1;
+    if(chain)al=(n.id===hov||chain.up.has(n.id)||chain.down.has(n.id))?1:.2;
+    if(qm&&!qm.has(n.id))al=Math.min(al,.2);
+    if(active.size&&!active.has(n.id))al=Math.min(al,.3);
+    ctx.globalAlpha=al;
+    if(shock&&shock.imp[n.id]!==undefined&&n.id!==sel){const im=shock.imp[n.id];ctx.globalAlpha=.15+.55*im;ctx.fillStyle=C.hot;rr(x-4*s,y-4*s,w+8*s,h+8*s,8*s);ctx.fill();ctx.globalAlpha=al}
+    ctx.fillStyle=C.panel;rr(x,y,w,h,5*s);ctx.fill();
+    ctx.save();rr(x,y,w,h,5*s);ctx.clip();ctx.fillStyle=SECT[n.sector];ctx.fillRect(x,y,6*s,h);ctx.restore();
+    ctx.strokeStyle=SECT[n.sector];ctx.lineWidth=1.3;if(n.foreign)ctx.setLineDash([4,3]);rr(x,y,w,h,5*s);ctx.stroke();ctx.setLineDash([]);
+    if(n.id===sel||n.id===hov){ctx.strokeStyle=C.ink;ctx.lineWidth=2.2;rr(x,y,w,h,5*s);ctx.stroke()}
+    if(s>=.38){
+      ctx.fillStyle=C.ink;ctx.font=(11*s)+'px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+      let lab=shortName(n);ctx.fillText(lab,x+11*s,cy+.5);
+      if(n.foreign){ctx.fillStyle=C.mute;ctx.font=(9*s)+'px system-ui,sans-serif';ctx.textAlign='right';ctx.fillText(cc(n.country),x+w-5*s,cy+.5)}
+      if(shock&&shock.imp[n.id]!==undefined&&n.id!==sel){ctx.fillStyle=C.hot;ctx.font='600 '+(10*s)+'px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText(Math.round(shock.imp[n.id]*100)+'%',x+w+8*s,cy+.5)}
+    }
+  });
+  ctx.globalAlpha=1;
+}
+function drawMatrix(C){
+  if(!MX||!MX.rows.length){emptyMsg(C);return}
+  const s=view.s,fs=10*s,nr=MX.rows.length,nc=MX.cols.length;
+  const [ox,oy]=w2s(0,0);
+  ctx.globalAlpha=1;ctx.lineWidth=1;
+  if(mh){ctx.fillStyle=C.ink;ctx.globalAlpha=.07;ctx.fillRect(ox-180*s,oy+mh.r*CS*s,(nc*CS+180)*s,CS*s);ctx.fillRect(ox+mh.c*CS*s,oy-180*s,CS*s,(nr*CS+180)*s);ctx.globalAlpha=1}
+  ctx.strokeStyle=C.line;ctx.globalAlpha=.5;ctx.beginPath();
+  for(let i=0;i<=nr;i++){ctx.moveTo(ox,oy+i*CS*s);ctx.lineTo(ox+nc*CS*s,oy+i*CS*s)}
+  for(let j=0;j<=nc;j++){ctx.moveTo(ox+j*CS*s,oy);ctx.lineTo(ox+j*CS*s,oy+nr*CS*s)}
+  ctx.stroke();ctx.globalAlpha=1;
+  MX.cells.forEach(e=>{const r=MX.ri[e.s],c=MX.ci[e.t];ctx.globalAlpha=[0,.4,.72,1][e.w];ctx.fillStyle=SECT[byId[e.s].sector];ctx.fillRect(ox+c*CS*s+1,oy+r*CS*s+1,CS*s-2,CS*s-2)});
+  ctx.globalAlpha=1;
+  // foreign / Indian divider
+  const lastF=MX.rows.filter(n=>n.foreign).length;
+  ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;
+  if(lastF>0&&lastF<nr){ctx.beginPath();ctx.moveTo(ox-180*s,oy+lastF*CS*s);ctx.lineTo(ox+nc*CS*s,oy+lastF*CS*s);ctx.stroke()}
+  ctx.lineWidth=1;ctx.globalAlpha=.8;ctx.beginPath();
+  MX.rows.forEach((n,i)=>{if(i>0&&n.foreign===MX.rows[i-1].foreign&&n.sector!==MX.rows[i-1].sector){ctx.moveTo(ox-60*s,oy+i*CS*s);ctx.lineTo(ox+nc*CS*s,oy+i*CS*s)}});
+  MX.cols.forEach((n,j)=>{if(j>0&&n.sector!==MX.cols[j-1].sector){ctx.moveTo(ox+j*CS*s,oy-60*s);ctx.lineTo(ox+j*CS*s,oy+nr*CS*s)}});
+  ctx.strokeStyle=C.mute;ctx.stroke();ctx.globalAlpha=1;
+  if(fs>=4.5){
+    ctx.font=fs+'px system-ui,sans-serif';ctx.textBaseline='middle';ctx.fillStyle=C.ink;ctx.textAlign='right';
+    MX.rows.forEach((n,i)=>{ctx.fillStyle=(mh&&mh.r===i)?C.accent:C.ink;ctx.fillText(n.name+(n.foreign?'  ('+cc(n.country)+')':''),ox-5*s,oy+(i+.5)*CS*s)});
+    ctx.textAlign='left';
+    MX.cols.forEach((n,j)=>{ctx.save();ctx.translate(ox+(j+.5)*CS*s,oy-5*s);ctx.rotate(-Math.PI/2);ctx.fillStyle=(mh&&mh.c===j)?C.accent:C.ink;ctx.fillText(n.name,0,0);ctx.restore()});
+  }
+}
+function emptyMsg(C){ctx.globalAlpha=1;ctx.fillStyle=C.mute;ctx.font='14px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('No links match the current filters.',W0/2,H0/2)}
+function skLayout(){
+  const top=52,bottom=46,gap=9,bw=14,xL=Math.min(250,W0*.3),xR=W0-Math.min(270,W0*.32);
+  const tot=Object.values(sk.Lm).reduce((a,b)=>a+b,0)||1,avail=H0-top-bottom;
+  const scale=Math.max(.5,Math.min((avail-gap*(sk.lk.length-1))/tot,(avail-gap*(sk.rk.length-1))/tot,16));
+  const yL={},yR={};let y=top;sk.lk.forEach(k=>{yL[k]=y;y+=sk.Lm[k]*scale+gap});y=top;sk.rk.forEach(k=>{yR[k]=y;y+=sk.Rm[k]*scale+gap});
+  const offL={},offR={};
+  sk.links.slice().sort((a,b)=>sk.ro(a.r)-sk.ro(b.r)).forEach(l=>{l.y0=yL[l.l]+(offL[l.l]||0);offL[l.l]=(offL[l.l]||0)+l.v*scale});
+  sk.links.slice().sort((a,b)=>sk.lo(a.l)-sk.lo(b.l)).forEach(l=>{l.y1=yR[l.r]+(offR[l.r]||0);offR[l.r]=(offR[l.r]||0)+l.v*scale});
+  return {top,bw,xL,xR,scale,yL,yR};
+}
+function drawSankey(C){
+  if(!sk||!sk.lk.length){emptyMsg(C);return}
+  const G=skLayout();ctx.globalAlpha=1;
+  ctx.fillStyle=C.mute;ctx.font='11px system-ui,sans-serif';ctx.textBaseline='alphabetic';
+  ctx.textAlign='right';ctx.fillText('DEPENDED ON (inputs, clients)',G.xL+G.bw,24);ctx.textAlign='left';ctx.fillText('DEPENDENTS',G.xR,24);
+  sk.links.forEach(l=>{
+    const t=l.v*G.scale,x0=G.xL+G.bw,x1=G.xR,mid=(x0+x1)/2,sec=l.l.split('|')[1];
+    let al=.4;if(hg){al=((hg.side==='L'&&l.l===hg.key)||(hg.side==='R'&&l.r===hg.key))?.8:.07}
+    ctx.globalAlpha=al;ctx.strokeStyle=SECT[sec];ctx.lineWidth=t;ctx.lineCap='butt';
+    ctx.beginPath();ctx.moveTo(x0,l.y0+t/2);ctx.bezierCurveTo(mid,l.y0+t/2,mid,l.y1+t/2,x1,l.y1+t/2);ctx.stroke();
+  });
+  ctx.globalAlpha=1;ctx.textBaseline='middle';
+  const grp=(k,side)=>{
+    const [o,sec]=k.split('|'),y=side==='L'?G.yL[k]:G.yR[k],h=(side==='L'?sk.Lm[k]:sk.Rm[k])*G.scale,x=side==='L'?G.xL:G.xR;
+    ctx.fillStyle=SECT[sec];ctx.fillRect(x,y,G.bw,h);
+    if(o==='F'){ctx.strokeStyle=C.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1.2;ctx.strokeRect(x+.5,y+.5,G.bw-1,h-1);ctx.setLineDash([])}
+    const active=hg&&hg.side===side&&hg.key===k;
+    ctx.fillStyle=C.ink;ctx.font=(active?'600 ':'')+'12px system-ui,sans-serif';
+    const label=(o==='F'?'Foreign · ':'')+sec;
+    let sub='';
+    if(side==='R'&&o==='I'){const fp=Math.round((sk.Rf[k]||0)/sk.Rm[k]*100);sub=fp+'% foreign'}else sub=(sk.cnt[k]||0)+' compan'+((sk.cnt[k]||0)===1?'y':'ies');
+    if(side==='L'){ctx.textAlign='right';ctx.fillText(label,x-8,y+h/2-(h>26?6:0));if(h>26){ctx.fillStyle=C.mute;ctx.font='10px system-ui,sans-serif';ctx.fillText(sub,x-8,y+h/2+7)}}
+    else{ctx.textAlign='left';ctx.fillText(label,x+G.bw+8,y+h/2-(h>26?6:0));if(h>26){ctx.fillStyle=C.mute;ctx.font='10px system-ui,sans-serif';ctx.fillText(sub,x+G.bw+8,y+h/2+7)}}
+  };
+  sk.lk.forEach(k=>grp(k,'L'));sk.rk.forEach(k=>grp(k,'R'));
+}
+function skHit(mx,my){
+  if(!sk||!sk.lk.length)return null;const G=skLayout();
+  for(const k of sk.lk){const y=G.yL[k],h=sk.Lm[k]*G.scale;if(my>=y&&my<=y+h&&mx>=G.xL-230&&mx<=G.xL+G.bw)return{side:'L',key:k}}
+  for(const k of sk.rk){const y=G.yR[k],h=sk.Rm[k]*G.scale;if(my>=y&&my<=y+h&&mx>=G.xR&&mx<=G.xR+G.bw+250)return{side:'R',key:k}}
+  return null;
+}
+function draw(){
+  if(!css)readCss();
+  const g=k=>css.getPropertyValue(k).trim();
+  const C={ink:g('--ink'),mute:g('--mute'),line:g('--line'),panel:g('--panel'),hot:g('--hot'),accent:g('--accent')};
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W0,H0);ctx.globalAlpha=1;
+  if(mode==='flow')drawFlow(C);else if(mode==='matrix')drawMatrix(C);else drawSankey(C);
+}
+function loop(){
+  if(mode==='flow')nodes.forEach(n=>{if(n.on&&n!==dragNode){n.x+=(n.tx-n.x)*.22;n.y+=(n.ty-n.y)*.22}});
+  draw();requestAnimationFrame(loop);
+}
+/* ---------- pointer ---------- */
+let dragNode=null,panning=false,last=null,moved=false;
+function hideTip(){tip.style.display='none'}
+function showTip(html,mx,my){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth;tip.style.left=Math.max(4,Math.min(mx+14,W0-w-6))+'px';tip.style.top=(my+14)+'px'}
+function pickNode(mx,my){const [x,y]=s2w(mx,my);let best=null;nodes.forEach(n=>{if(n.on&&Math.abs(n.x-x)<=PW/2&&Math.abs(n.y-y)<=PH/2)best=n});return best}
+function pickCell(mx,my){if(!MX)return null;const [x,y]=s2w(mx,my),c=Math.floor(x/CS),r=Math.floor(y/CS);if(c<0||r<0||c>=MX.cols.length||r>=MX.rows.length)return null;return{r,c}}
+function ptr(ev){const r=cv.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]}
+cv.addEventListener('pointerdown',ev=>{
+  const [mx,my]=ptr(ev);moved=false;last=[mx,my];cv.setPointerCapture(ev.pointerId);
+  if(mode==='flow'){const n=pickNode(mx,my);if(n){dragNode=n}else{panning=true;cv.classList.add('drag')}}
+  else if(mode==='matrix'){panning=true;cv.classList.add('drag')}
+});
+cv.addEventListener('pointermove',ev=>{
+  const [mx,my]=ptr(ev);
+  if(last){
+    if(Math.hypot(mx-last[0],my-last[1])>3)moved=true;
+    if(dragNode&&moved){const [x,y]=s2w(mx,my);dragNode.x=dragNode.tx=x;dragNode.y=dragNode.ty=y;hideTip()}
+    else if(panning){view.tx+=mx-last[0];view.ty+=my-last[1];hideTip()}
+    last=[mx,my];return;
+  }
+  if(mode==='flow'){
+    const n=pickNode(mx,my);hov=(n&&!focus)?n.id:null;cv.classList.toggle('ptr',!!n);
+    if(n)showTip(`<b>${esc(n.name)}</b><br><span class="meta">${esc(n.sector)} · ${esc(n.country)}<br>${inA[n.id].length} inputs · ${outA[n.id].length} dependents</span>`,mx,my);else hideTip();
+  }else if(mode==='matrix'){
+    const c=pickCell(mx,my);mh=c;
+    if(c){const a=MX.rows[c.r],b=MX.cols[c.c],e=emap[a.id+'>'+b.id];
+      showTip(`<b>${esc(a.name)}</b> → <b>${esc(b.name)}</b>`+(e&&edgeOK(e)?`<br><span class="meta">${esc(e.note||'')} · ${STR_NAME[e.w]} ${dots(e.w)} · ${e.status}</span>`:'<br><span class="meta">no link</span>'),mx,my);cv.classList.toggle('ptr',!!(e&&edgeOK(e)))}
+    else{hideTip();cv.classList.remove('ptr')}
+  }else{
+    const h=skHit(mx,my);hg=h;cv.classList.toggle('ptr',!!h);
+    if(h){const [o,sec]=h.key.split('|');const v=h.side==='L'?sk.Lm[h.key]:sk.Rm[h.key];
+      showTip(`<b>${o==='F'?'Foreign · ':''}${esc(sec)}</b><br><span class="meta">${h.side==='L'?'Supplies':'Depends on inputs'} with total weight ${v}. Click to open this sector in Flow.</span>`,mx,my)}else hideTip();
+  }
+});
+cv.addEventListener('pointerleave',()=>{if(!last){hov=null;mh=null;hg=null;hideTip()}});
+cv.addEventListener('pointerup',ev=>{
+  const [mx,my]=ptr(ev);
+  if(mode==='flow'){
+    if(dragNode){if(!moved)select(dragNode.id)}
+    else if(!moved){if(sel)clearSel()}
+  }else if(mode==='matrix'){
+    if(!moved){const c=pickCell(mx,my);if(c){const e=emap[MX.rows[c.r].id+'>'+MX.cols[c.c].id];if(e&&edgeOK(e))select(MX.cols[c.c].id)}}
+  }else if(mode==='sector'){
+    const h=skHit(mx,my);if(h){const p=h.key.split('|');setScope({sector:p[1],origin:p[0]})}
+  }
+  dragNode=null;panning=false;last=null;cv.classList.remove('drag');
+});
+function zoomAt(k,mx,my){const [wx,wy]=s2w(mx,my);view.s=Math.min(4,Math.max(.2,view.s*k));view.tx=mx-wx*view.s;view.ty=my-wy*view.s}
+cv.addEventListener('wheel',ev=>{
+  if(mode==='sector')return;ev.preventDefault();
+  const [mx,my]=ptr(ev);
+  if(ev.ctrlKey||ev.metaKey)zoomAt(Math.exp(-ev.deltaY*.01),mx,my);else{view.tx-=ev.deltaX;view.ty-=ev.deltaY}
+},{passive:false});
+document.getElementById('zi').onclick=()=>zoomAt(1.25,W0/2,H0/2);
+document.getElementById('zo').onclick=()=>zoomAt(.8,W0/2,H0/2);
+/* ---------- panel ---------- */
+const panel=document.getElementById('panel');
+const PRESETS=[['All',[1,2,3]],['Weak only',[1]],['Medium only',[2]],['Strong only',[3]],['Medium + strong',[2,3]]];
+const DEPTHS=[['1 level',1],['2 levels',2],['3 levels',3],['All',99]];
+const DIRS=[['Both','both'],['Depends on','up'],['Depended on by','down']];
+const sameSet=a=>a.length===strengths.size&&a.every(x=>strengths.has(x));
+const seg=(items,isOn,attr)=>`<div class="seg">${items.map((it,i)=>`<button data-${attr}="${i}" class="${isOn(it)?'on':''}">${it[0]}</button>`).join('')}</div>`;
+function foreignShare(id){let t=0,f=0;inA[id].forEach(e=>{t+=e.w;if(byId[e.s].foreign)f+=e.w});return t?Math.round(f/t*100):null}
+function rowFor(k,sgn){
+  const n=byId[k],e=focus.par[k];if(!e)return '';
+  const other=sgn<0?byId[e.t]:byId[e.s];
+  const srcLink=(e.src&&/^https?:\/\//.test(e.src))?` · <a href="${esc(e.src)}" target="_blank" rel="noopener noreferrer">source${e.date?' ('+esc(e.date)+')':''}</a>`:'';
+  const sub=(focus.lvl[k]>1?(sgn<0?'feeds ':'via ')+esc(other.name)+' · ':'')+esc(e.note||'')+(e.status==='verified'?' · ✓ verified':' · unverified')+srcLink;
+  const im=shock&&shock.imp[k]!==undefined?shock.imp[k]:null;
+  return `<div class="row" data-id="${esc(k)}"><div style="flex:1">${esc(n.name)}${n.foreign?' <span class="meta">('+esc(n.country)+')</span>':''}<small>${sub}</small>${im!==null?`<div class="bar" style="width:${Math.max(4,Math.round(im*100))}%"></div>`:''}</div><span class="pill" title="${STR_NAME[e.w]} dependency">${im!==null?Math.round(im*100)+'%':dots(e.w)}</span></div>`;
+}
+function groupRows(sgn,title){
+  const ids=Object.keys(focus.side).filter(k=>focus.side[k]===sgn);
+  if(!ids.length)return `<h3>${title} (0)</h3><div class="meta">None with the current filters.</div>`;
+  const maxL=Math.max(...ids.map(k=>focus.lvl[k]));let h=`<h3>${title} (${ids.length})</h3>`;
+  for(let l=1;l<=maxL;l++){
+    const g=ids.filter(k=>focus.lvl[k]===l).sort((a,b)=>focus.par[b].w-focus.par[a].w||byId[a].name.localeCompare(byId[b].name));
+    if(!g.length)continue;h+=`<div class="lv">Level ${l} · ${l===1?'direct':l+' hops away'}</div>`+g.map(k=>rowFor(k,sgn)).join('');
+  }
+  return h;
+}
+function dataNote(){const nv=edges.filter(e=>e.status==='verified').length;return nv===0?'<div class="note">All links are unverified seed data: none has a source yet. Contributions that add sources are the most valuable ones.</div>':''}
+function controls(withFocus){
+  const nv=edges.filter(e=>e.status==='verified').length;
+  let h=`<div class="ctl"><label>Dependency strength</label>${seg(PRESETS,p=>sameSet(p[1]),'st')}</div>`;
+  h+=`<div class="ctl"><label style="text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink)"><input type="checkbox" id="vo" ${verifiedOnly?'checked':''}> Verified links only <span class="meta">(${nv} of ${edges.length})</span></label></div>`;
+  if(withFocus){
+    h+=`<div class="ctl"><label>Distance from selected company</label>${seg(DEPTHS,d=>d[1]===depth,'dp')}</div>`;
+    h+=`<div class="ctl"><label>Direction</label>${seg(DIRS,d=>!shockOn&&d[1]===dirMode,'dr')}</div>`;
+    h+=`<div class="ctl"><label style="text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink)"><input type="checkbox" id="shk" ${shockOn?'checked':''}> Disruption view: if this company is hit, who is exposed?</label></div>`;
+  }
+  return h;
+}
+function scopeBar(){return scope?`<div class="note">Showing <b>${scope.origin==='F'?'foreign ':''}${esc(scope.sector)}</b> and its direct neighbours. <button id="clrscope" style="margin-left:6px;padding:2px 8px">Show all</button></div>`:''}
+function listExposure(){
+  const indian=nodes.filter(n=>!n.foreign);
+  const exp=indian.map(n=>{let s=0,c=0;inA[n.id].forEach(e=>{if(byId[e.s].foreign){s+=e.w;c++}});return{n,s,c}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s||b.c-a.c).slice(0,8);
+  return `<h3>Indian companies most exposed to foreign dependencies</h3>`+exp.map(x=>`<div class="row" data-id="${esc(x.n.id)}"><div>${esc(x.n.name)}<small>${x.c} foreign link${x.c>1?'s':''} · ${foreignShare(x.n.id)}% of dependency weight</small></div><span class="pill">${x.s}</span></div>`).join('');
+}
+function renderPanel(){
+  let h='';
+  if(mode==='flow'){
+    if(sel){
+      const n=byId[sel],fs=foreignShare(sel);
+      h+=`${scopeBar()}<h2>${esc(n.name)}</h2><div class="meta">${esc(n.country)} · <span style="color:${SECT[n.sector]}">${esc(n.sector)}</span>${n.kind==='group'?' · group / market':''}${n.sym?' · '+esc(n.sym):''}</div>`;
+      h+=`<div class="grid" style="margin-top:10px"><div class="stat"><b>${inA[sel].length}</b>direct inputs / clients it depends on</div><div class="stat"><b>${outA[sel].length}</b>companies directly depending on it</div><div class="stat"><b>${n.reach}</b>downstream (all levels)</div><div class="stat"><b>${fs===null?'—':fs+'%'}</b>of its dependency weight is foreign</div></div>`;
+      h+=controls(true)+`<p><button id="back">← Back to overview</button></p>`;
+      if(!shockOn&&dirMode!=='down')h+=groupRows(-1,'Depends on');
+      if(dirMode!=='up'||shockOn)h+=groupRows(1,shockOn?'Exposed if disrupted':'Depended on by');
+    }else{
+      const vn=nodes.filter(vis),top=vn.slice().sort((a,b)=>b.reach-a.reach).slice(0,8);
+      h+=`${dataNote()}${scopeBar()}<h2>Flow overview</h2><div class="meta">${vn.length} companies shown · ${edges.filter(okE).length} links. Left to right follows the dependency chain; hover a company to trace its whole chain, click to focus on it.</div>`;
+      h+=controls(false)+listExposure();
+      h+=`<h3>Most depended-upon (downstream reach)</h3>`+top.map(n=>`<div class="row" data-id="${esc(n.id)}"><div>${esc(n.name)}<small>${esc(n.sector)}${n.foreign?' · '+esc(n.country):''}</small></div><span class="pill">${n.reach}</span></div>`).join('');
+    }
+  }else if(mode==='sector'){
+    h+=`${dataNote()}<h2>Sector view</h2><div class="meta">Left: who is depended on, grouped by sector (foreign first). Right: dependents. Ribbon thickness = total dependency weight. Click a block to open that sector in Flow.</div>`;
+    h+=controls(false);
+    const rows=sk.rk.filter(k=>k.startsWith('I|')).map(k=>({k,sec:k.slice(2),fp:Math.round((sk.Rf[k]||0)/sk.Rm[k]*100),src:Object.entries(sk.Rsrc[k]||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>byId[x[0]].name)})).sort((a,b)=>b.fp-a.fp);
+    h+=`<h3>Foreign dependency by Indian sector</h3>`+rows.map(r=>`<div class="row" data-sec="${esc(r.sec)}"><div style="flex:1">${esc(r.sec)}<small>${r.src.length?'Top foreign: '+esc(r.src.join(', ')):'No foreign links'}</small><div class="bar f" style="width:${Math.max(3,r.fp)}%"></div></div><span class="pill">${r.fp}%</span></div>`).join('');
+  }else{
+    h+=`${dataNote()}<h2>Matrix view</h2><div class="meta">Rows: what is depended on (foreign inputs on top, then Indian companies). Columns: who depends on it. Colour = source sector, opacity = strength. Hover for the reason, click a cell to open the dependent in Flow.</div>`;
+    h+=scopeBar()+controls(false)+listExposure();
+  }
+  h+=`<details><summary>Add your own data</summary>
+    <form class="add" id="addf"><select id="fa">${nodes.map(n=>`<option value="${esc(n.id)}">${esc(n.name)}</option>`).join('')}</select><div class="meta" style="margin:-2px 0">is depended on by ↓</div><select id="fb">${nodes.map(n=>`<option value="${esc(n.id)}">${esc(n.name)}</option>`).join('')}</select><select id="fw"><option value="1">Weak dependency</option><option value="2" selected>Medium dependency</option><option value="3">Strong dependency</option></select><input type="text" id="fn" placeholder="What is the dependency? e.g. steel" maxlength="60"><button class="primary" type="submit">Add link</button></form>
+    <form class="add" id="addn" style="margin-top:12px"><div class="meta">New company</div><input type="text" id="nn" placeholder="Company name" maxlength="30" required><select id="ns">${Object.keys(SECT).map(s=>`<option>${esc(s)}</option>`).join('')}</select><input type="text" id="nc" placeholder="Country (India or other)" maxlength="24"><button type="submit">Add company</button></form>
+    <p><button id="copyj">Copy my additions as JSON</button> <button id="clearc">Clear my additions</button></p></details>`;
+  panel.innerHTML=h;
+  panel.querySelectorAll('.row[data-id]').forEach(r=>r.onclick=()=>select(r.dataset.id));
+  panel.querySelectorAll('.row a').forEach(a=>a.onclick=ev=>ev.stopPropagation());
+  const vo=document.getElementById('vo');if(vo)vo.onchange=()=>{verifiedOnly=vo.checked;refresh()};
+  panel.querySelectorAll('.row[data-sec]').forEach(r=>r.onclick=()=>setScope({sector:r.dataset.sec,origin:'I'}));
+  panel.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{strengths=new Set(PRESETS[+b.dataset.st][1]);refresh()});
+  panel.querySelectorAll('[data-dp]').forEach(b=>b.onclick=()=>{depth=DEPTHS[+b.dataset.dp][1];refresh()});
+  panel.querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>{dirMode=DIRS[+b.dataset.dr][1];shockOn=false;refresh()});
+  const shk=document.getElementById('shk');if(shk)shk.onchange=()=>{shockOn=shk.checked;refresh()};
+  const bk=document.getElementById('back');if(bk)bk.onclick=clearSel;
+  const cs=document.getElementById('clrscope');if(cs)cs.onclick=()=>{scope=null;refresh()};
+  const fa=document.getElementById('fa'),fb=document.getElementById('fb'),fw=document.getElementById('fw'),fn=document.getElementById('fn');
+  if(sel)fb.value=sel;
+  document.getElementById('addf').onsubmit=ev=>{ev.preventDefault();const s=fa.value,t=fb.value;if(s===t||emap[s+'>'+t])return;edges.push({s,t,w:+fw.value,note:fn.value.trim(),src:'',date:'',conf:'low',status:'unverified',custom:true});build();saveCustom();refresh()};
+  document.getElementById('addn').onsubmit=ev=>{ev.preventDefault();const nn=document.getElementById('nn'),ns=document.getElementById('ns'),nc=document.getElementById('nc');const name=nn.value.trim();if(!name)return;let id=name.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12)||'CO';while(byId[id])id+='1';nodes.push(mkNode({id,name,sector:ns.value,country:nc.value.trim()||'India'},true));build();saveCustom();refresh()};
+  document.getElementById('copyj').onclick=async ev=>{const txt=JSON.stringify({companies:nodes.filter(n=>n.custom).map(n=>({id:n.id,name:n.name,sector:n.sector,country:n.country})),links:edges.filter(e=>e.custom).map(e=>({from:e.s,dependent:e.t,strength:e.w,note:e.note}))},null,2);try{await navigator.clipboard.writeText(txt);ev.target.textContent='Copied'}catch(_){ev.target.textContent='Copy blocked'}};
+  document.getElementById('clearc').onclick=()=>{try{localStorage.removeItem('bharat-gh-custom')}catch(_){}sel=null;init();refresh()};
+}
+/* ---------- chips & toolbar ---------- */
+const chips=document.getElementById('chips');
+function addChip(key,html){const c=document.createElement('span');c.className='chip';c.dataset.key=key;c.innerHTML=html;c.onclick=()=>{hidden.has(key)?hidden.delete(key):hidden.add(key);syncChips();refresh()};chips.appendChild(c)}
+function buildChips(){addChip('India','<i class="solid"></i>India');addChip('Foreign','<i class="dash"></i>Foreign');
+  const sp=document.createElement('span');sp.className='sep';chips.appendChild(sp);
+  Object.keys(SECT).forEach(s=>addChip(s,`<i style="background:${SECT[s]}"></i>${s}`))}
+function renderTabs(){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+  document.getElementById('hint').textContent=mode==='flow'?'Hover to trace a chain · click to focus · drag to pan · scroll to pan, Ctrl/⌘+scroll or +/− to zoom':mode==='matrix'?'Hover a cell for the reason · click a cell to open it in Flow · drag to pan':'Hover a block to highlight its links · click to open in Flow'}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+const qi=document.getElementById('q');
+qi.addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();const ex=nodes.find(n=>n.name.toLowerCase()===query);if(ex)select(ex.id)});
+qi.addEventListener('keydown',e=>{if(e.key==='Enter'&&query){const m=nodes.find(n=>n.name.toLowerCase().includes(query)||n.id.toLowerCase().includes(query));if(m)select(m.id)}});
+document.getElementById('fit').onclick=fit;
+document.getElementById('reset').onclick=()=>{query='';qi.value='';hidden.clear();syncChips();strengths=new Set([1,2,3]);depth=99;dirMode='both';shockOn=false;sel=null;scope=null;mode='flow';renderTabs();refresh()};
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',readCss);
+new ResizeObserver(resize).observe(document.getElementById('stage'));
+fetch('data.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(d=>{
+  SECT=d.sectors;N=d.companies;E=d.links;Object.keys(SECT).forEach((s,i)=>secIdx[s]=i);
+  buildChips();init();renderTabs();relayout();renderPanel();resize();loop();
+}).catch(err=>{document.getElementById('panel').innerHTML='<h2>Could not load data.json</h2><p class="meta">'+esc(String(err))+'</p><p class="meta">Run <code>python3 tools/build_data.py</code>, then serve the web folder, for example <code>python3 -m http.server -d web</code>. Opening index.html straight from disk blocks loading the data file.</p>'});
+</script>
+</body>
+</html>

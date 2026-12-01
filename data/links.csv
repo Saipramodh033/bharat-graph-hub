@@ -1,0 +1,103 @@
+from,to,strength,reason,source_url,source_date,confidence,status
+USCLI,TCS,3,North America: about half of revenue,,,low,unverified
+USCLI,INFY,3,North America: about 60% of revenue,,,low,unverified
+USCLI,WIPRO,3,Americas: major share of revenue,,,low,unverified
+USCLI,HCLT,3,Americas: about 60% of revenue,,,low,unverified
+USCLI,TECHM,2,Americas revenue,,,low,unverified
+EUCLI,TCS,2,Europe revenue,,,low,unverified
+EUCLI,INFY,2,Europe revenue,,,low,unverified
+EUCLI,WIPRO,2,Europe revenue,,,low,unverified
+EUCLI,HCLT,2,Europe revenue,,,low,unverified
+EUCLI,TECHM,2,Europe revenue,,,low,unverified
+CNAPI,SUNPH,2,API & intermediate imports,,,low,unverified
+CNAPI,DRREDDY,2,API imports,,,low,unverified
+CNAPI,CIPLA,2,API imports,,,low,unverified
+CNAPI,LUPIN,2,API imports,,,low,unverified
+CNAPI,AUROPH,2,API imports,,,low,unverified
+CNAPI,DIVIS,2,Key starting materials,,,low,unverified
+USGEN,SUNPH,2,US generics sales,,,low,unverified
+USGEN,DRREDDY,3,US generics: largest market,,,low,unverified
+USGEN,CIPLA,2,US generics sales,,,low,unverified
+USGEN,LUPIN,3,US generics: largest market,,,low,unverified
+USGEN,AUROPH,3,US generics: largest market,,,low,unverified
+SUZUKI,MARUTI,3,"Parent: technology, models, majority stake",,,low,unverified
+BOSCH,MARUTI,1,Components,,,low,unverified
+BOSCH,MM,1,Components,,,low,unverified
+BOSCH,TMPV,1,Components,,,low,unverified
+AUTOCHIPS,MARUTI,2,Semiconductors (chip-shortage exposure),,,low,unverified
+AUTOCHIPS,TMPV,2,Semiconductors,,,low,unverified
+AUTOCHIPS,MM,2,Semiconductors,,,low,unverified
+MOTHERSON,MARUTI,2,"Wiring harnesses, mirrors",,,low,unverified
+MOTHERSON,TMPV,2,"Wiring harnesses, mirrors",,,low,unverified
+JLR,TMPV,3,Consolidated earnings: JLR is most of revenue,,,low,unverified
+CNBATT,TMPV,2,EV battery cells,,,low,unverified
+CNBATT,MM,1,EV battery cells,,,low,unverified
+CUMMINS,TMCV,1,Engines via JV,,,low,unverified
+TATASTEEL,MARUTI,1,Steel,,,low,unverified
+TATASTEEL,TMPV,2,Steel,,,low,unverified
+TATASTEEL,TMCV,2,Steel,,,low,unverified
+JSWSTEEL,MARUTI,1,Steel,,,low,unverified
+JSWSTEEL,MM,1,Steel,,,low,unverified
+AUSCOAL,TATASTEEL,2,Coking coal imports,,,low,unverified
+AUSCOAL,JSWSTEEL,3,Coking coal imports,,,low,unverified
+AUSCOAL,SAIL,3,Coking coal imports,,,low,unverified
+NMDC,JSWSTEEL,2,Iron ore,,,low,unverified
+NMDC,SAIL,1,Iron ore,,,low,unverified
+NOVELIS,HINDALCO,3,Subsidiary: majority of consolidated earnings,,,low,unverified
+COALIND,HINDALCO,1,Coal for captive power,,,low,unverified
+COALIND,NTPC,3,Domestic thermal coal,,,low,unverified
+COALIND,TATAPOWER,1,Domestic coal,,,low,unverified
+COALIND,ADANIPOWER,1,Domestic coal,,,low,unverified
+INDOCOAL,ADANIPOWER,2,Imported coal,,,low,unverified
+INDOCOAL,TATAPOWER,2,Imported coal (Mundra plant),,,low,unverified
+BHEL,NTPC,3,Boilers and turbines,,,low,unverified
+CNSOLAR,WAAREE,2,Imported cells and wafers,,,low,unverified
+CNSOLAR,ADANIGREEN,1,Modules and cells,,,low,unverified
+CNSOLAR,TATAPOWER,1,Modules and cells,,,low,unverified
+ARAMCO,RELIANCE,2,Crude imports,,,low,unverified
+ARAMCO,IOC,2,Crude imports,,,low,unverified
+ARAMCO,BPCL,2,Crude imports,,,low,unverified
+ONGC,IOC,2,Domestic crude,,,low,unverified
+ONGC,BPCL,1,Domestic crude,,,low,unverified
+ONGC,RELIANCE,1,Domestic crude,,,low,unverified
+ONGC,GAIL,2,Domestic gas,,,low,unverified
+ONGC,IGL,2,Domestic gas (APM),,,low,unverified
+ONGC,MGL,2,Domestic gas (APM),,,low,unverified
+GAIL,IGL,2,Natural gas,,,low,unverified
+GAIL,MGL,2,Natural gas,,,low,unverified
+GAIL,CHAMBAL,3,Gas feedstock for urea,,,low,unverified
+GAIL,COROMANDEL,1,Gas feedstock,,,low,unverified
+QATARLNG,PETRONET,3,Long-term LNG contract,,,low,unverified
+QATARLNG,GAIL,1,LNG imports,,,low,unverified
+IOC,INDIGO,2,Aviation fuel,,,low,unverified
+BPCL,INDIGO,1,Aviation fuel,,,low,unverified
+RELIANCE,INDUS,2,Jio tower leases,,,low,unverified
+AIRTEL,INDUS,3,Largest tenant,,,low,unverified
+VI,INDUS,3,Large tenant (payment risk),,,low,unverified
+ERICSSON,AIRTEL,2,Network equipment,,,low,unverified
+NOKIA,AIRTEL,2,Network equipment,,,low,unverified
+ERICSSON,VI,2,Network equipment,,,low,unverified
+NOKIA,VI,2,Network equipment,,,low,unverified
+UNILEVER,HUL,3,"Parent: brands, technology, royalty",,,low,unverified
+PALMOIL,HUL,2,Raw material,,,low,unverified
+PALMOIL,BRITANNIA,1,Raw material,,,low,unverified
+PALMOIL,NESTLEIN,1,Raw material,,,low,unverified
+PALMOIL,AWL,3,Edible oil business,,,low,unverified
+NESTLESA,NESTLEIN,3,"Parent: brands, royalty",,,low,unverified
+PETROCHEM,ASIANPAINT,3,"TiO2, monomers and crude-linked inputs",,,low,unverified
+GOLD,TITAN,3,Gold supply (imports),,,low,unverified
+DOMINOS,JUBLFOOD,3,Master franchise,,,low,unverified
+YUM,DEVYANI,3,KFC / Pizza Hut franchise,,,low,unverified
+AIRBUS,INDIGO,3,Aircraft (A320neo family),,,low,unverified
+PW,INDIGO,2,Engines (grounded-aircraft issue),,,low,unverified
+BOEING,SPICEJET,3,Aircraft,,,low,unverified
+GEAERO,HAL,3,Fighter jet engines,,,low,unverified
+NAVALGRP,MAZDOCK,3,Submarine design and technology,,,low,unverified
+CNELEC,DIXON,3,Displays and components imports,,,low,unverified
+SAMSUNG,DIXON,2,Phone manufacturing orders,,,low,unverified
+PHOSPHATE,COROMANDEL,3,DAP / phosphoric acid imports,,,low,unverified
+PHOSPHATE,CHAMBAL,2,Phosphate imports,,,low,unverified
+PHOSPHATE,PARADEEP,3,Phosphate imports,,,low,unverified
+MEPROJ,LT,3,Middle East order book,,,low,unverified
+JSWSTEEL,LT,1,Steel,,,low,unverified
+TATASTEEL,LT,1,Steel,,,low,unverified
